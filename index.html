@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="./manifest.json">
+
+    <!-- Для Android -->
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- Цвет темы для браузера -->
+    <meta name="theme-color" content="#5b5ce2">
+
+    <!-- Для iOS (иконка на домашний экран) -->
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+    <!-- Для iOS (статус бар) -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Neon Notes</title>
+    <link rel="icon" href="./icons/favicon.ico" sizes="16x16" type="image/ico">
+    <style>
+        :root {
+            --bg: #0f1226;
+            --bg-soft: #171b33;
+            --card: #1d2342;
+            --text: #f5f7ff;
+            --muted: #b9bfdd;
+            --primary: #6f7cff;
+            --secondary: #4dd5c9;
+            --danger: #ff6a85;
+            --border: #2d3668;
+            --shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            background: radial-gradient(circle at top, #1a1f44 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .shell {
+            width: min(980px, 92vw);
+            margin: 2rem auto;
+            padding: 1.25rem;
+            background: rgba(17, 22, 44, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(4px);
+        }
+
+        .hero h1 {
+            margin: 0 0 .5rem;
+            font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .tabs {
+            margin-top: 1.25rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: .75rem;
+        }
+
+        .tab {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: .75rem 1rem;
+            background: var(--bg-soft);
+            color: var(--text);
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .tab:hover {
+            border-color: #4654a4;
+            transform: translateY(-1px);
+        }
+
+        .tab.active {
+            background: linear-gradient(120deg, #4e64f6, #6f7cff);
+            border-color: #7f8bff;
+            font-weight: 600;
+        }
+
+        main {
+            margin-top: 1.5rem;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: .75rem;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 230px auto;
+            gap: .75rem;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #141936;
+            color: var(--text);
+            padding: .75rem .9rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #7482ff;
+            box-shadow: 0 0 0 3px rgba(111, 124, 255, 0.2);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: .75rem 1rem;
+            color: #fff;
+            cursor: pointer;
+            transition: .2s ease;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+        }
+
+        .btn-primary {
+            background: linear-gradient(120deg, var(--primary), #8b66ff);
+        }
+
+        .btn-success {
+            background: linear-gradient(120deg, #2fbbad, var(--secondary));
+        }
+
+        .btn-danger {
+            background: linear-gradient(120deg, #e94d6f, var(--danger));
+        }
+
+        .notes-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: .7rem;
+        }
+
+        .note-item {
+            padding: .85rem .95rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #171d39;
+            color: #edf1ff;
+        }
+
+        .note-reminder {
+            margin-top: .35rem;
+            color: #90f0d8;
+            display: block;
+            font-size: .9rem;
+        }
+
+        .notify-toast {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(120deg, #5f66ff, #49d7c8);
+            color: #fff;
+            border-radius: 10px;
+            padding: .85rem 1rem;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .section-title {
+            margin-top: 0;
+        }
+
+        footer {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: .75rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 760px) {
+            .form-row,
+            .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .shell {
+                margin: 1rem auto;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="shell">
+    <header class="hero">
+        <h1>Neon Notes</h1>
+        <p>Современные офлайн-заметки с напоминаниями и push-уведомлениями.</p>
+        <nav class="tabs">
+            <button id="home-btn" class="tab active">Главная</button>
+            <button id="about-btn" class="tab">О приложении</button>
+        </nav>
+    </header>
+
+    <main id="app-content">
+    <!-- Сюда будет загружаться контент -->
+    </main>
+
+    <footer>
+        <button id="enable-push" class="btn btn-success">Включить уведомления</button>
+        <button id="disable-push" class="btn btn-danger" style="display:none;">Отключить уведомления</button>
+    </footer>
+</div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
